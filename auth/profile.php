@@ -84,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($photo['error'] !== UPLOAD_ERR_NO_FILE) {
             if ($photo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($photo['tmp_name'])) {
                 $error = 'La photo n’a pas pu être téléversée.';
-            } elseif ($photo['size'] > 3 * 1024 * 1024) {
-                $error = 'La photo ne doit pas dépasser 3 Mo.';
+            } elseif ($photo['size'] > 10 * 1024 * 1024) {
+                $error = 'La photo ne doit pas dépasser 10 Mo.';
             } else {
                 $fileInfo = new finfo(FILEINFO_MIME_TYPE);
                 $mimeType = $fileInfo->file($photo['tmp_name']);
@@ -186,7 +186,7 @@ ob_start();
             <div class="card-body">
                 <form method="POST" enctype="multipart/form-data" action="<?php echo htmlspecialchars(SITE_URL . '/auth/profile.php', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['profile_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                    <input type="hidden" name="MAX_FILE_SIZE" value="3145728">
+                    <input type="hidden" name="MAX_FILE_SIZE" value="10485760">
 
                     <div class="mb-4">
                         <label for="photo_profil" class="form-label">Photo de profil</label>
@@ -206,7 +206,7 @@ ob_start();
                             <input type="file" class="form-control" id="photo_profil" name="photo_profil"
                                    accept="image/jpeg,image/png,image/webp">
                         </div>
-                        <div class="form-text">JPG, PNG ou WEBP, 3 Mo maximum. Laissez vide pour garder la photo actuelle.</div>
+                        <div class="form-text">JPG, PNG ou WEBP, 10 Mo maximum. Laissez vide pour garder la photo actuelle.</div>
                     </div>
 
                     <div class="mb-3">
