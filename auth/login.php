@@ -44,6 +44,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['nom'];
             $_SESSION['user_email'] = $user['email'];
+            $_SESSION['user_photo'] = $user['photo_profil'] ?? null;
             $_SESSION['user_role'] = $roles[0]; // Rôle principal
             $_SESSION['user_roles'] = $roles; // Tous les rôles
             

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     email VARCHAR(100) NOT NULL UNIQUE,
     mot_de_passe VARCHAR(255) NOT NULL,
     telephone VARCHAR(20),
+    photo_profil VARCHAR(255) DEFAULT NULL,
     actif TINYINT(1) DEFAULT 1,
     derniere_connexion DATETIME,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

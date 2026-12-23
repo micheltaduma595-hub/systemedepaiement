@@ -17,3 +17,5 @@ Sur un serveur, configure plutôt les variables d'environnement `DB_HOST`, `DB_N
 
 Le schéma de base de données vierge se trouve dans `sql/database.sql`.
 Ne partage pas les exports contenant les données réelles des élèves.
+
+Pour une base existante, applique une seule fois les migrations du dossier `sql/migrations`.

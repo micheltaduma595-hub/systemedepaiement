@@ -104,6 +104,26 @@ require_once __DIR__ . '/../config/permissions.php';
             font-size: 1rem;
             color: white;
             border: 2px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .navbar-custom .user-info .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-profile-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .user-profile-link:hover {
+            color: white;
         }
 
         .navbar-custom .user-info .user-name {
@@ -484,23 +504,32 @@ require_once __DIR__ . '/../config/permissions.php';
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <div class="user-info">
-                            <div class="user-avatar">
-                                <?php echo strtoupper(substr($_SESSION['user_name'] ?? 'U', 0, 1)); ?>
-                            </div>
-                            <div>
-                                <span class="user-name"><?php echo $_SESSION['user_name'] ?? 'Utilisateur'; ?></span>
-                                <span class="user-role">
-                                    <?php 
-                                    $roleLabels = [
-                                        'admin' => 'Administrateur',
-                                        'caissier' => 'Caissier',
-                                        'secretaire' => 'Secrétaire',
-                                        'comptable' => 'Comptable'
-                                    ];
-                                    echo $roleLabels[$_SESSION['user_role']] ?? $_SESSION['user_role'] ?? 'Utilisateur';
+                            <a class="user-profile-link" href="<?php echo defined('SITE_URL') ? SITE_URL . '/auth/profile.php' : '/auth/profile.php'; ?>" title="Modifier mon profil">
+                                <div class="user-avatar">
+                                    <?php
+                                    $profilePhoto = $_SESSION['user_photo'] ?? '';
+                                    if (is_string($profilePhoto) && preg_match('~^uploads/profiles/user-\d+-[a-f0-9]{32}\.(jpg|png|webp)$~', $profilePhoto)):
                                     ?>
-                                </span>
-                            </div>
+                                        <img src="<?php echo htmlspecialchars(SITE_URL . '/' . $profilePhoto, ENT_QUOTES, 'UTF-8'); ?>" alt="">
+                                    <?php else: ?>
+                                        <?php echo htmlspecialchars(strtoupper(substr($_SESSION['user_name'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8'); ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <span class="user-name"><?php echo htmlspecialchars($_SESSION['user_name'] ?? 'Utilisateur', ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <span class="user-role">
+                                        <?php
+                                        $roleLabels = [
+                                            'admin' => 'Administrateur',
+                                            'caissier' => 'Caissier',
+                                            'secretaire' => 'Secrétaire',
+                                            'comptable' => 'Comptable'
+                                        ];
+                                        echo htmlspecialchars($roleLabels[$_SESSION['user_role']] ?? $_SESSION['user_role'] ?? 'Utilisateur', ENT_QUOTES, 'UTF-8');
+                                        ?>
+                                    </span>
+                                </div>
+                            </a>
                             <a href="<?php echo defined('SITE_URL') ? SITE_URL . '/auth/logout.php' : '/auth/logout.php'; ?>" class="btn-logout">
                                 <i class="fas fa-sign-out-alt"></i> Déconnexion
                             </a>
@@ -535,6 +564,12 @@ require_once __DIR__ . '/../config/permissions.php';
                 <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'dashboard.php' ? 'active' : ''; ?>" 
                    href="<?php echo defined('SITE_URL') ? SITE_URL . '/dashboard.php' : '/dashboard.php'; ?>">
                     <i class="fas fa-home"></i> Tableau de bord
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'profile.php' ? 'active' : ''; ?>"
+                   href="<?php echo defined('SITE_URL') ? SITE_URL . '/auth/profile.php' : '/auth/profile.php'; ?>">
+                    <i class="fas fa-user-circle"></i> Mon profil
                 </a>
             </li>
 
