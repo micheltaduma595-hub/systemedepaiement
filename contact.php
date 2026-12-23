@@ -6,7 +6,7 @@ require_once 'config/config.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact - Institut Technique Saint Comboni</title>
+    <title>Contact - <?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/public.css">
@@ -17,7 +17,7 @@ require_once 'config/config.php';
             <a class="navbar-brand" href="index.php">
                 <i class="fas fa-school"></i>
                 <span class="brand-text">
-                    <span class="school-name">Institut Technique Saint Comboni</span>
+                    <span class="school-name"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="school-sub">Enseignement Technique</span>
                 </span>
             </a>
@@ -42,17 +42,17 @@ require_once 'config/config.php';
                 <h1>Nous contacter</h1>
                 <div class="row justify-content-center">
                     <div class="col-md-8">
-                        <a class="contact-link" href="tel:+243830885323">
+                        <a class="contact-link" href="tel:<?php echo htmlspecialchars(preg_replace('/\s+/', '', SCHOOL_PHONE), ENT_QUOTES, 'UTF-8'); ?>">
                             <i class="fas fa-phone"></i>
-                            <span>+243 830 885 323</span>
+                            <span><?php echo htmlspecialchars(SCHOOL_PHONE, ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
-                        <a class="contact-link" href="mailto:micheltaduma595@gmail.com">
+                        <a class="contact-link" href="mailto:<?php echo htmlspecialchars(SCHOOL_EMAIL, ENT_QUOTES, 'UTF-8'); ?>">
                             <i class="fas fa-envelope"></i>
-                            <span>micheltaduma595@gmail.com</span>
+                            <span><?php echo htmlspecialchars(SCHOOL_EMAIL, ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
                         <div class="contact-link">
                             <i class="fas fa-location-dot"></i>
-                            <span>Butembo, ville</span>
+                            <span><?php echo htmlspecialchars(SCHOOL_ADDRESS, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                     </div>
                 </div>
@@ -62,7 +62,7 @@ require_once 'config/config.php';
 
     <footer class="footer-custom">
         <div class="container text-center text-md-start">
-            <p>&copy; <?php echo date('Y'); ?> <a href="index.php">Institut Technique Saint Comboni</a> - Tous droits réservés</p>
+            <p>&copy; <?php echo date('Y'); ?> <a href="index.php"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></a> - Tous droits réservés</p>
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>

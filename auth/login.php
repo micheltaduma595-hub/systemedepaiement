@@ -506,7 +506,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             <a class="navbar-brand" href="../index.php">
                 <i class="fas fa-school"></i>
                 <span class="brand-text">
-                    <span class="school-name">Institut Technique Saint Comboni</span>
+                    <span class="school-name"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="school-sub">Enseignement Technique</span>
                 </span>
             </a>
@@ -620,7 +620,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
                 <div class="col-md-6 text-center text-md-start">
                     <p>
                         &copy; <?php echo date('Y'); ?> 
-                        <a href="../index.php">Institut Technique Saint Comboni</a> -
+                        <a href="../index.php"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></a> -
                         Tous droits réservés
                     </p>
                 </div>
