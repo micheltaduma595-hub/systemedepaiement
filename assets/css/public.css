@@ -1,0 +1,226 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0a1628 0%, #3e85f1 50%, #0a1628 100%);
+    padding-top: 80px;
+}
+
+.navbar-custom {
+    background: rgba(10, 22, 40, 0.96);
+    padding: 12px 0;
+    border-bottom: 2px solid rgba(62, 133, 241, 0.3);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.navbar-brand i {
+    font-size: 2rem;
+    color: #5b9af5;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.school-name {
+    font-size: 1.05rem;
+}
+
+.school-sub {
+    color: #8ab4f8;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+}
+
+.navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+    padding: 10px 18px !important;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.navbar-nav .nav-link i {
+    margin-right: 7px;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: white !important;
+    background: rgba(62, 133, 241, 0.28);
+}
+
+.nav-btn-connect {
+    background: linear-gradient(135deg, #3e85f1, #1a3a6b) !important;
+    color: white !important;
+    border-radius: 50px !important;
+    padding: 8px 25px !important;
+}
+
+.navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,255,255,0.9)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.public-page {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 55px 0;
+}
+
+.public-card {
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 20px;
+    padding: 45px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+}
+
+.public-card h1 {
+    color: #0a1628;
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.service-card {
+    height: 100%;
+    text-align: center;
+    background: #f4f7fb;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    padding: 28px 20px;
+}
+
+.service-card i {
+    width: 55px;
+    height: 55px;
+    line-height: 55px;
+    border-radius: 50%;
+    background: #1a3a6b;
+    color: white;
+    font-size: 1.25rem;
+    margin-bottom: 15px;
+}
+
+.service-card h2 {
+    color: #1a3a6b;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.service-card p {
+    color: #5a6a8a;
+    margin: 0;
+}
+
+.about-card {
+    max-width: 850px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.about-icon {
+    color: #1a3a6b;
+    font-size: 4rem;
+    margin-bottom: 15px;
+}
+
+.about-card p {
+    color: #4a5a7a;
+    line-height: 1.8;
+}
+
+.contact-card {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.contact-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1a3a6b;
+    text-decoration: none;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.contact-link i {
+    width: 42px;
+    height: 42px;
+    line-height: 42px;
+    text-align: center;
+    border-radius: 50%;
+    background: #e8eef7;
+}
+
+.footer-custom {
+    background: rgba(10, 22, 40, 0.95);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 20px 0;
+}
+
+.footer-custom p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.85rem;
+}
+
+.footer-custom a {
+    color: #8ab4f8;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-top: 70px;
+    }
+
+    .navbar-brand .school-name {
+        font-size: 0.9rem;
+    }
+
+    .navbar-brand .school-sub {
+        font-size: 0.55rem;
+    }
+
+    .public-page {
+        padding: 35px 0;
+    }
+
+    .public-card {
+        padding: 25px 20px;
+    }
+
+    .public-card h1 {
+        font-size: 1.8rem;
+    }
+
+    .navbar-nav .nav-link {
+        text-align: center;
+    }
+}
