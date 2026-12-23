@@ -28,6 +28,11 @@ define('SCHOOL_NAME', getenv('SCHOOL_NAME') ?: ($schoolSettings['school_name'] ?
 define('SCHOOL_EMAIL', getenv('SCHOOL_EMAIL') ?: ($schoolSettings['school_email'] ?? 'micheltaduma595@gmail.com'));
 define('SCHOOL_PHONE', getenv('SCHOOL_PHONE') ?: ($schoolSettings['school_phone'] ?? '+243830885323'));
 define('SCHOOL_ADDRESS', getenv('SCHOOL_ADDRESS') ?: ($schoolSettings['school_address'] ?? 'Butembo, ville'));
+$schoolPhoto = $schoolSettings['school_photo'] ?? '';
+if (!is_string($schoolPhoto) || !preg_match('~^uploads/school/background-[a-f0-9]{32}\.(jpg|png|webp)$~', $schoolPhoto)) {
+    $schoolPhoto = '';
+}
+define('SCHOOL_PHOTO', $schoolPhoto);
 define('SCHOOL_LOGO', 'logo.jpg');
 define('PRIMARY_COLOR', '#031833');
 define('SITE_URL', 'http://localhost/systemedepaiement');

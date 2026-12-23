@@ -3,3 +3,5 @@
 /config/ecole_paiement_db.sql
 /uploads/profiles/*
 !/uploads/profiles/.htaccess
+/uploads/school/*
+!/uploads/school/.htaccess

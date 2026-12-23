@@ -13,6 +13,7 @@ $settings = [
     'school_email' => SCHOOL_EMAIL,
     'school_phone' => SCHOOL_PHONE,
     'school_address' => SCHOOL_ADDRESS,
+    'school_photo' => SCHOOL_PHOTO,
 ];
 $error = '';
 
@@ -56,6 +57,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Le téléphone ou l’adresse dépasse la longueur autorisée.';
     }
 
+    $newSchoolPhotoPath = null;
+    $newSchoolPhotoAbsolutePath = null;
+    if ($error === '' && isset($_FILES['school_photo'])) {
+        $photo = $_FILES['school_photo'];
+        if (!is_array($photo) || !isset($photo['error'], $photo['size'], $photo['tmp_name'])) {
+            $error = 'Le fichier image envoyé n’est pas valide.';
+        } elseif ($photo['error'] !== UPLOAD_ERR_NO_FILE) {
+            if ($photo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($photo['tmp_name'])) {
+                $error = 'La photo de l’établissement n’a pas pu être téléversée.';
+            } elseif ($photo['size'] > 10 * 1024 * 1024) {
+                $error = 'La photo de l’établissement ne doit pas dépasser 10 Mo.';
+            } else {
+                $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+                $mimeType = $fileInfo->file($photo['tmp_name']);
+                $imageInfo = getimagesize($photo['tmp_name']);
+                $allowedTypes = [
+                    'image/jpeg' => 'jpg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                ];
+
+                if ($imageInfo === false || !isset($allowedTypes[$mimeType]) || $imageInfo['mime'] !== $mimeType) {
+                    $error = 'Choisissez une image JPG, PNG ou WEBP valide.';
+                } else {
+                    $uploadDirectory = __DIR__ . '/../uploads/school';
+                    if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+                        $error = 'Impossible de créer le dossier de la photo de l’établissement.';
+                    } else {
+                        $fileName = 'background-' . bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+                        $newSchoolPhotoAbsolutePath = $uploadDirectory . '/' . $fileName;
+                        $newSchoolPhotoPath = 'uploads/school/' . $fileName;
+
+                        if (!move_uploaded_file($photo['tmp_name'], $newSchoolPhotoAbsolutePath)) {
+                            $error = 'Impossible d’enregistrer la photo de l’établissement.';
+                            $newSchoolPhotoAbsolutePath = null;
+                            $newSchoolPhotoPath = null;
+                        } else {
+                            $settings['school_photo'] = $newSchoolPhotoPath;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     if ($error === '') {
         $settingsPath = __DIR__ . '/../config/school_settings.json';
         $settingsJson = json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -65,11 +111,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (file_put_contents($settingsPath, $settingsJson . PHP_EOL, LOCK_EX) === false) {
             $error = 'Impossible d’enregistrer les paramètres. Vérifiez les droits d’écriture du dossier config.';
         } else {
+            if (
+                $newSchoolPhotoPath !== null
+                && SCHOOL_PHOTO !== ''
+                && preg_match('~^uploads/school/background-[a-f0-9]{32}\.(jpg|png|webp)$~', SCHOOL_PHOTO)
+            ) {
+                $oldPhotoPath = __DIR__ . '/../' . SCHOOL_PHOTO;
+                if (is_file($oldPhotoPath) && !unlink($oldPhotoPath)) {
+                    error_log('Could not remove previous school background image.');
+                }
+            }
             $_SESSION['settings_csrf_token'] = bin2hex(random_bytes(32));
             $_SESSION['success'] = 'Les paramètres de l’établissement ont été enregistrés.';
             header('Location: ' . SITE_URL . '/gestion/parametres.php');
             exit;
         }
+    }
+
+    if ($error !== '' && $newSchoolPhotoAbsolutePath !== null && is_file($newSchoolPhotoAbsolutePath)) {
+        unlink($newSchoolPhotoAbsolutePath);
     }
 }
 
@@ -100,8 +160,9 @@ ob_start();
                 <h5 class="mb-0"><i class="fas fa-school me-2"></i>Informations de l’établissement</h5>
             </div>
             <div class="card-body">
-                <form method="POST" action="<?php echo htmlspecialchars(SITE_URL . '/gestion/parametres.php', ENT_QUOTES, 'UTF-8'); ?>">
+                <form method="POST" enctype="multipart/form-data" action="<?php echo htmlspecialchars(SITE_URL . '/gestion/parametres.php', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['settings_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="MAX_FILE_SIZE" value="10485760">
 
                     <div class="mb-3">
                         <label for="school_name" class="form-label">Nom de l’établissement</label>
@@ -122,6 +183,18 @@ ob_start();
                         <label for="school_address" class="form-label">Adresse</label>
                         <input type="text" class="form-control" id="school_address" name="school_address" maxlength="255"
                                value="<?php echo htmlspecialchars($settings['school_address'], ENT_QUOTES, 'UTF-8'); ?>">
+                    </div>
+                    <div class="mb-4">
+                        <label for="school_photo" class="form-label">Photo de fond de la page d’accueil</label>
+                        <?php if ($settings['school_photo'] !== ''): ?>
+                            <div class="mb-2">
+                                <img src="<?php echo htmlspecialchars(SITE_URL . '/' . $settings['school_photo'], ENT_QUOTES, 'UTF-8'); ?>"
+                                     alt="Photo actuelle de l’établissement" class="img-fluid rounded" style="max-height:180px">
+                            </div>
+                        <?php endif; ?>
+                        <input type="file" class="form-control" id="school_photo" name="school_photo"
+                               accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text">JPG, PNG ou WEBP, jusqu’à 10 Mo. L’image sera affichée légèrement floutée derrière le contenu de l’accueil.</div>
                     </div>
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save me-1"></i> Enregistrer les paramètres

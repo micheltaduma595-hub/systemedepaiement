@@ -541,6 +541,16 @@
                 margin-top: 5px;
             }
         }
+
+        <?php if (SCHOOL_PHOTO !== ''): ?>
+        body::before {
+            background:
+                linear-gradient(135deg, rgba(10, 22, 40, 0.72), rgba(30, 75, 135, 0.52), rgba(10, 22, 40, 0.76)),
+                url("<?php echo htmlspecialchars(SITE_URL . '/' . SCHOOL_PHOTO, ENT_QUOTES, 'UTF-8'); ?>") center center / cover no-repeat;
+            filter: blur(4px);
+            transform: scale(1.04);
+        }
+        <?php endif; ?>
     </style>
 </head>
 <body>
