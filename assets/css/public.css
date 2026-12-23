@@ -6,6 +6,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    isolation: isolate;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, #0a1628 0%, #3e85f1 50%, #0a1628 100%);
     padding-top: 80px;
@@ -89,6 +90,8 @@ body {
     display: flex;
     align-items: center;
     padding: 55px 0;
+    position: relative;
+    z-index: 1;
 }
 
 .public-card {
@@ -182,6 +185,8 @@ body {
     background: rgba(10, 22, 40, 0.95);
     border-top: 1px solid rgba(255, 255, 255, 0.05);
     padding: 20px 0;
+    position: relative;
+    z-index: 1;
 }
 
 .footer-custom p {

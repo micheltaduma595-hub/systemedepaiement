@@ -498,6 +498,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             display: inline-block;
         }
     </style>
+    <?php require_once __DIR__ . '/../views/public_background.php'; ?>
 </head>
 <body>
 
