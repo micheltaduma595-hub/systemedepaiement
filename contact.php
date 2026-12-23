@@ -16,7 +16,7 @@ require_once 'config/config.php';
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand" href="index.php">
-                <i class="fas fa-school"></i>
+                <?php require __DIR__ . '/views/school_logo.php'; ?>
                 <span class="brand-text">
                     <span class="school-name"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="school-sub">Enseignement Technique</span>

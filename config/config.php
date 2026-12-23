@@ -28,14 +28,19 @@ define('SCHOOL_NAME', getenv('SCHOOL_NAME') ?: ($schoolSettings['school_name'] ?
 define('SCHOOL_EMAIL', getenv('SCHOOL_EMAIL') ?: ($schoolSettings['school_email'] ?? 'micheltaduma595@gmail.com'));
 define('SCHOOL_PHONE', getenv('SCHOOL_PHONE') ?: ($schoolSettings['school_phone'] ?? '+243830885323'));
 define('SCHOOL_ADDRESS', getenv('SCHOOL_ADDRESS') ?: ($schoolSettings['school_address'] ?? 'Butembo, ville'));
+define('SITE_URL', 'http://localhost/systemedepaiement');
 $schoolPhoto = $schoolSettings['school_photo'] ?? '';
 if (!is_string($schoolPhoto) || !preg_match('~^uploads/school/background-[a-f0-9]{32}\.(jpg|png|webp)$~', $schoolPhoto)) {
     $schoolPhoto = '';
 }
 define('SCHOOL_PHOTO', $schoolPhoto);
-define('SCHOOL_LOGO', 'logo.jpg');
+$schoolLogo = $schoolSettings['school_logo'] ?? '';
+if (!is_string($schoolLogo) || !preg_match('~^uploads/school/logo-[a-f0-9]{32}\.(jpg|png|webp)$~', $schoolLogo)) {
+    $schoolLogo = '';
+}
+define('SCHOOL_LOGO_PATH', $schoolLogo);
+define('SCHOOL_LOGO', $schoolLogo === '' ? '' : SITE_URL . '/' . $schoolLogo);
 define('PRIMARY_COLOR', '#031833');
-define('SITE_URL', 'http://localhost/systemedepaiement');
 
 date_default_timezone_set('Africa/Lubumbashi');
 session_start();

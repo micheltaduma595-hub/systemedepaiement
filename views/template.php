@@ -67,6 +67,13 @@ require_once __DIR__ . '/../config/permissions.php';
             color: #5b9af5;
         }
 
+        .navbar-custom .navbar-brand .school-logo-image {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         .navbar-custom .navbar-brand .brand-text {
             display: flex;
             flex-direction: column;
@@ -488,7 +495,7 @@ require_once __DIR__ . '/../config/permissions.php';
     <nav class="navbar navbar-custom navbar-expand-lg">
         <div class="container-fluid">
             <a class="navbar-brand" href="<?php echo defined('SITE_URL') ? SITE_URL : '/'; ?>">
-                <i class="fas fa-school"></i>
+                <?php require __DIR__ . '/school_logo.php'; ?>
                 <span class="brand-text">
                     <span class="school-name"><?php echo $school; ?></span>
                     <span class="school-sub">Gestion Scolaire</span>

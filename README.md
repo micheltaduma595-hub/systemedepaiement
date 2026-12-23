@@ -17,7 +17,8 @@ Sur un serveur, configure plutôt les variables d'environnement `DB_HOST`, `DB_N
 
 Dans les paramètres administrateur, tu peux aussi envoyer la photo de l’établissement
 qui sert de fond légèrement flouté sur les pages publiques. Les photos envoyées restent
-locales et ne sont pas publiées sur GitHub.
+locales et ne sont pas publiées sur GitHub. Tu peux aussi ajouter le logo officiel, qui
+sera utilisé dans l’en-tête du site et sur les reçus.
 
 Le schéma de base de données vierge se trouve dans `sql/database.sql`.
 Ne partage pas les exports contenant les données réelles des élèves.

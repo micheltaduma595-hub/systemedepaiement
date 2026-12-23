@@ -37,6 +37,20 @@ body {
     color: #5b9af5;
 }
 
+.navbar-brand .school-logo-image {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.school-logo-image-large {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
 .brand-text {
     display: flex;
     flex-direction: column;
@@ -211,6 +225,11 @@ body {
 
     .navbar-brand .school-sub {
         font-size: 0.55rem;
+    }
+
+    .navbar-brand .school-logo-image {
+        width: 36px;
+        height: 36px;
     }
 
     .public-page {

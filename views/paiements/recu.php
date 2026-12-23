@@ -100,7 +100,7 @@ $pageTitle = "Reçu de Paiement N° " . $paiement['recu_numero'];
         <!-- En-tête du reçu -->
         <div class="recu-header">
             <?php if (defined('SCHOOL_LOGO') && SCHOOL_LOGO): ?>
-                <img src="<?php echo SCHOOL_LOGO; ?>" alt="Logo" height="60" class="mb-2">
+                <img src="<?php echo htmlspecialchars(SCHOOL_LOGO, ENT_QUOTES, 'UTF-8'); ?>" alt="Logo de l’établissement" height="60" class="mb-2">
             <?php endif; ?>
             <h2><?php echo SCHOOL_NAME; ?></h2>
             <p><?php echo SCHOOL_ADDRESS; ?></p>

@@ -74,6 +74,13 @@
             transition: transform 0.3s ease;
         }
 
+        .navbar-brand .school-logo-image {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         .navbar-brand:hover i {
             transform: rotate(-10deg) scale(1.1);
         }
@@ -193,6 +200,13 @@
             color: #1a3a6b;
             margin-bottom: 15px;
             text-shadow: 0 2px 10px rgba(26, 58, 107, 0.2);
+        }
+
+        .school-logo-image-large {
+            width: 4.5rem;
+            height: 4.5rem;
+            object-fit: contain;
+            margin-bottom: 15px;
         }
 
         .school-title {
@@ -503,6 +517,11 @@
                 font-size: 0.55rem;
             }
 
+            .navbar-brand .school-logo-image {
+                width: 36px;
+                height: 36px;
+            }
+
             .main-card {
                 padding: 25px;
             }
@@ -551,7 +570,7 @@
     <nav class="navbar navbar-expand-lg navbar-custom" id="mainNav">
         <div class="container">
             <a class="navbar-brand" href="index.php">
-                <i class="fas fa-school"></i>
+                <?php require __DIR__ . '/views/school_logo.php'; ?>
                 <span class="brand-text">
                     <span class="school-name"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="school-sub">Enseignement Technique</span>
@@ -599,7 +618,12 @@
             <div class="col-lg-7 mb-4 mb-lg-0">
                 <div class="main-card">
                     <div class="text-center">
-                        <i class="fas fa-school school-logo"></i>
+                        <?php if (SCHOOL_LOGO !== ''): ?>
+                            <img src="<?php echo htmlspecialchars(SCHOOL_LOGO, ENT_QUOTES, 'UTF-8'); ?>"
+                                 alt="Logo de l’établissement" class="school-logo-image-large">
+                        <?php else: ?>
+                            <i class="fas fa-school school-logo"></i>
+                        <?php endif; ?>
                         <div class="school-badge">
                             <i class="fas fa-certificate me-1"></i> Enseignement Technique
                         </div>

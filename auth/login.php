@@ -144,6 +144,13 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             transition: transform 0.3s ease;
         }
 
+        .navbar-brand .school-logo-image {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         .navbar-brand:hover i {
             transform: rotate(-10deg) scale(1.1);
         }
@@ -436,6 +443,11 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
                 font-size: 0.55rem;
             }
 
+            .navbar-brand .school-logo-image {
+                width: 36px;
+                height: 36px;
+            }
+
             .login-card {
                 padding: 30px 20px;
             }
@@ -506,7 +518,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     <nav class="navbar navbar-expand-lg navbar-custom" id="mainNav">
         <div class="container">
             <a class="navbar-brand" href="../index.php">
-                <i class="fas fa-school"></i>
+                <?php require __DIR__ . '/../views/school_logo.php'; ?>
                 <span class="brand-text">
                     <span class="school-name"><?php echo htmlspecialchars(SCHOOL_NAME, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="school-sub">Enseignement Technique</span>
