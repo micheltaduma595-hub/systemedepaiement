@@ -30,9 +30,52 @@ $pageTitle = "Reçu de Paiement N° " . $paiement['recu_numero'];
             padding-bottom: 20px;
             margin-bottom: 20px;
         }
-        .recu-header h2 {
+        .recu-school-heading {
+            display: grid;
+            grid-template-columns: 80px minmax(0, 1fr) 80px;
+            align-items: center;
+            gap: 12px;
+        }
+        .recu-school-logo {
+            justify-self: start;
+            max-width: 76px;
+            max-height: 64px;
+            object-fit: contain;
+        }
+        .recu-school-info h2 {
             color: <?php echo PRIMARY_COLOR; ?>;
             margin-bottom: 5px;
+        }
+        .recu-school-info p {
+            margin-bottom: 8px;
+        }
+        .drc-flag {
+            position: relative;
+            justify-self: end;
+            width: 72px;
+            height: 48px;
+            overflow: hidden;
+            background: #00a3e0;
+            border: 1px solid #ddd;
+        }
+        .drc-flag::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            left: -12px;
+            width: 100px;
+            height: 12px;
+            transform: rotate(-33deg);
+            background: linear-gradient(to bottom, #f7d618 0 3px, #ce1021 3px 9px, #f7d618 9px 12px);
+        }
+        .drc-flag::after {
+            content: "★";
+            position: absolute;
+            top: 1px;
+            left: 5px;
+            color: #f7d618;
+            font-size: 17px;
+            line-height: 1;
         }
         .recu-header h1 {
             font-size: 2em;
@@ -82,6 +125,24 @@ $pageTitle = "Reçu de Paiement N° " . $paiement['recu_numero'];
             pointer-events: none;
             white-space: nowrap;
         }
+        @media (max-width: 480px) {
+            .recu-container { padding: 18px; }
+            .recu-school-heading {
+                grid-template-columns: 52px minmax(0, 1fr) 52px;
+                gap: 6px;
+            }
+            .recu-school-logo { max-width: 48px; max-height: 48px; }
+            .drc-flag { width: 48px; height: 32px; }
+            .drc-flag::before {
+                top: 10px;
+                left: -12px;
+                width: 72px;
+                height: 10px;
+                background: linear-gradient(to bottom, #f7d618 0 2px, #ce1021 2px 8px, #f7d618 8px 10px);
+            }
+            .drc-flag::after { font-size: 13px; }
+            .recu-school-info h2 { font-size: 1.2rem; }
+        }
     </style>
 </head>
 <body>
@@ -99,12 +160,19 @@ $pageTitle = "Reçu de Paiement N° " . $paiement['recu_numero'];
         
         <!-- En-tête du reçu -->
         <div class="recu-header">
-            <?php if (defined('SCHOOL_LOGO') && SCHOOL_LOGO): ?>
-                <img src="<?php echo htmlspecialchars(SCHOOL_LOGO, ENT_QUOTES, 'UTF-8'); ?>" alt="Logo de l’établissement" height="60" class="mb-2">
-            <?php endif; ?>
-            <h2><?php echo SCHOOL_NAME; ?></h2>
-            <p><?php echo SCHOOL_ADDRESS; ?></p>
-            <p>Tél: <?php echo SCHOOL_PHONE; ?> | Email: <?php echo SCHOOL_EMAIL; ?></p>
+            <div class="recu-school-heading">
+                <?php if (defined('SCHOOL_LOGO') && SCHOOL_LOGO): ?>
+                    <img src="<?php echo htmlspecialchars(SCHOOL_LOGO, ENT_QUOTES, 'UTF-8'); ?>" alt="Logo de l’établissement" class="recu-school-logo">
+                <?php else: ?>
+                    <span></span>
+                <?php endif; ?>
+                <div class="recu-school-info">
+                    <h2><?php echo SCHOOL_NAME; ?></h2>
+                    <p><?php echo SCHOOL_ADDRESS; ?></p>
+                    <p>Tél: <?php echo SCHOOL_PHONE; ?> | Email: <?php echo SCHOOL_EMAIL; ?></p>
+                </div>
+                <div class="drc-flag" role="img" aria-label="Drapeau de la République démocratique du Congo"></div>
+            </div>
             <h1>REÇU DE PAIEMENT</h1>
             <div class="recu-number">N° <?php echo $paiement['recu_numero']; ?></div>
         </div>
