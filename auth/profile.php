@@ -82,7 +82,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_array($photo) || !isset($photo['error'], $photo['size'], $photo['tmp_name'])) {
             $error = 'Le fichier envoyé n’est pas valide.';
         } elseif ($photo['error'] !== UPLOAD_ERR_NO_FILE) {
-            if ($photo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($photo['tmp_name'])) {
+            if ($photo['error'] === UPLOAD_ERR_INI_SIZE || $photo['error'] === UPLOAD_ERR_FORM_SIZE) {
+                $error = 'La photo ne doit pas dépasser 10 Mo.';
+            } elseif ($photo['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($photo['tmp_name'])) {
                 $error = 'La photo n’a pas pu être téléversée.';
             } elseif ($photo['size'] > 10 * 1024 * 1024) {
                 $error = 'La photo ne doit pas dépasser 10 Mo.';
@@ -206,7 +208,6 @@ ob_start();
                             <input type="file" class="form-control" id="photo_profil" name="photo_profil"
                                    accept="image/jpeg,image/png,image/webp">
                         </div>
-                        <div class="form-text">JPG, PNG ou WEBP, 10 Mo maximum. Laissez vide pour garder la photo actuelle.</div>
                     </div>
 
                     <div class="mb-3">
