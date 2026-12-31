@@ -25,42 +25,37 @@ Ne partage pas les exports contenant les données réelles des élèves.
 
 Pour une base existante, applique une seule fois les migrations du dossier `sql/migrations`.
 
-## Sauvegarde automatique chiffrée vers Google Drive (Windows)
+## Sauvegarde automatique vers Google Drive (Windows)
 
-La tâche sauvegarde la base MySQL chaque jour à 23 h, chiffre l’archive avec un remote
-`crypt` de rclone avant l’envoi, puis supprime les sauvegardes distantes de plus de 30 jours.
-Le fichier SQL temporaire est supprimé après l’envoi. Le journal est conservé dans
-`%LOCALAPPDATA%\SystemePaiementBackup\backup.log`.
+La tâche exporte la base MySQL en SQL lisible chaque jour à 23 h dans un dossier dédié
+du lecteur Google Drive, puis supprime les sauvegardes de plus de 30 jours. Le journal
+est conservé dans `%LOCALAPPDATA%\SystemePaiementBackup\backup.log`.
 
-1. Installe `mysqldump` (client MySQL/MariaDB) et [rclone](https://rclone.org/downloads/).
-   Ajoute-les au `PATH` ou définis `MYSQLDUMP_PATH` et `RCLONE_PATH`.
-2. Lance `rclone config` sous le même compte Windows que celui qui exécutera la tâche :
-   crée un remote Google Drive (par exemple `gdrive`), autorise l’accès dans le navigateur,
-   puis crée un remote de type `crypt` (par exemple `gdrive-secure`) pointant vers un dossier
-   dédié, tel que `gdrive:systemedepaiement-backups`. Choisis un mot de passe de chiffrement
-   robuste et conserve-le en lieu sûr : il sera nécessaire pour restaurer les sauvegardes.
-3. Configure la destination chiffrée pour ton compte Windows, par exemple dans PowerShell :
+Configure les chemins avec le compte Windows qui exécutera la tâche. Dans PowerShell :
 
-   ```powershell
-   [Environment]::SetEnvironmentVariable(
-       'GOOGLE_DRIVE_BACKUP_REMOTE',
-       'gdrive-secure:systemedepaiement',
-       'User'
-   )
-   ```
+```powershell
+[Environment]::SetEnvironmentVariable(
+    'GOOGLE_DRIVE_BACKUP_DIRECTORY',
+    'G:\Mon Drive\SystemePaiementBackup',
+    'User'
+)
+[Environment]::SetEnvironmentVariable(
+    'MYSQLDUMP_PATH',
+    'C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqldump.exe',
+    'User'
+)
+```
 
-   Si `mysqldump` ou `rclone` n’est pas dans le `PATH`, définis aussi `MYSQLDUMP_PATH` ou
-   `RCLONE_PATH` avec le chemin complet de l’exécutable. Les identifiants MySQL restent ceux
-   déjà fournis par `config/local.php` ou les variables d’environnement `DB_*`.
-4. Ouvre une nouvelle fenêtre PowerShell, exécute d’abord
-   `php cron\backup_to_google_drive.php` et vérifie que le fichier apparaît dans le dossier
-   Google Drive configuré. Le script refuse tout remote qui n’est pas de type `crypt`.
-5. Installe la tâche planifiée quotidienne avec :
+Le chemin MySQL ci-dessus est un exemple ; remplace-le si `mysqldump.exe` se trouve ailleurs.
+Les identifiants MySQL sont lus depuis `config/local.php` ou les variables `DB_*`.
+Ouvre une nouvelle fenêtre PowerShell, teste une sauvegarde manuelle avec
+`php cron\backup_to_google_drive.php`, puis installe la tâche quotidienne :
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\install_google_drive_backup_task.ps1
    ```
 
 La tâche s’exécute sous le compte Windows courant et seulement lorsque sa session est ouverte.
-Le PC doit être allumé à l’heure prévue. Ne place jamais les identifiants, le fichier de
-configuration rclone ou les exports de base dans Git.
+Le PC et Google Drive pour ordinateur doivent être actifs à l’heure prévue. Ces fichiers SQL
+contiennent des données sensibles en clair : protège l’accès au compte Drive et ne les ajoute
+jamais au dépôt GitHub.

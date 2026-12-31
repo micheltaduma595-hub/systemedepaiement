@@ -70,19 +70,15 @@ function performDatabaseBackup(): void
     $temporaryFiles = [];
 
     try {
-        $remote = getenv('GOOGLE_DRIVE_BACKUP_REMOTE');
-        if ($remote === false || trim($remote) === '' || strpos($remote, ':') === false) {
-            throw new RuntimeException('Configurez GOOGLE_DRIVE_BACKUP_REMOTE avec un chemin rclone chiffré.');
+        $backupDirectory = getenv('GOOGLE_DRIVE_BACKUP_DIRECTORY');
+        if ($backupDirectory === false || trim($backupDirectory) === '') {
+            throw new RuntimeException('Configurez GOOGLE_DRIVE_BACKUP_DIRECTORY avec le dossier Google Drive.');
         }
-
-        $remoteName = explode(':', $remote, 2)[0];
-        $rclonePath = getenv('RCLONE_PATH') ?: 'rclone';
-        $rcloneConfig = runBackupCommand([$rclonePath, 'config', 'show', $remoteName]);
-        if ($rcloneConfig['exit_code'] !== 0) {
-            throw new RuntimeException('Impossible de lire la configuration rclone : ' . trim($rcloneConfig['stderr']));
+        if (!is_dir($backupDirectory) && !mkdir($backupDirectory, 0700, true) && !is_dir($backupDirectory)) {
+            throw new RuntimeException('Impossible de créer le dossier de sauvegarde Google Drive.');
         }
-        if (!preg_match('/^\s*type\s*=\s*crypt\s*$/mi', $rcloneConfig['stdout'])) {
-            throw new RuntimeException('La destination rclone doit être un remote de type crypt pour chiffrer les sauvegardes.');
+        if (!is_writable($backupDirectory)) {
+            throw new RuntimeException('Le dossier de sauvegarde Google Drive n’est pas accessible en écriture.');
         }
 
         $mysqlDumpPath = getenv('MYSQLDUMP_PATH') ?: 'mysqldump';
@@ -104,17 +100,10 @@ function performDatabaseBackup(): void
             throw new RuntimeException('Impossible de protéger le fichier temporaire de connexion MySQL.');
         }
 
-        $localAppData = getenv('LOCALAPPDATA');
-        $backupDirectory = ($localAppData !== false && $localAppData !== '')
-            ? $localAppData . DIRECTORY_SEPARATOR . 'SystemePaiementBackup'
-            : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'SystemePaiementBackup';
-        if (!is_dir($backupDirectory) && !mkdir($backupDirectory, 0700, true) && !is_dir($backupDirectory)) {
-            throw new RuntimeException('Impossible de créer le dossier local temporaire des sauvegardes.');
-        }
-
-        $backupName = 'database-' . date('Ymd-His') . '.sql';
-        $sqlPath = $backupDirectory . DIRECTORY_SEPARATOR . $backupName;
-        $temporaryFiles[] = $sqlPath;
+        $backupName = DB_NAME . '-' . date('Ymd-His') . '.sql';
+        $outputPath = rtrim($backupDirectory, '\\/') . DIRECTORY_SEPARATOR . $backupName;
+        $partialPath = $outputPath . '.partial';
+        $temporaryFiles[] = $partialPath;
 
         $dump = runBackupCommand([
             $mysqlDumpPath,
@@ -127,66 +116,29 @@ function performDatabaseBackup(): void
             '--default-character-set=utf8mb4',
             '--databases',
             DB_NAME,
-        ], $sqlPath);
+        ], $partialPath);
         if ($dump['exit_code'] !== 0) {
             throw new RuntimeException('mysqldump a échoué : ' . trim($dump['stderr']));
         }
 
-        $gzipPath = $sqlPath . '.gz';
-        $temporaryFiles[] = $gzipPath;
-        $input = fopen($sqlPath, 'rb');
-        $output = gzopen($gzipPath, 'wb6');
-        if ($input === false || $output === false) {
-            if (is_resource($input)) {
-                fclose($input);
+        clearstatcache(true, $partialPath);
+        $size = filesize($partialPath);
+        if ($size === false || $size < 100) {
+            throw new RuntimeException('La sauvegarde SQL est vide ou anormalement petite.');
+        }
+        if (file_exists($outputPath) || !rename($partialPath, $outputPath)) {
+            throw new RuntimeException('Impossible de finaliser la sauvegarde sans écraser un fichier existant.');
+        }
+
+        $oldestKeptTime = time() - (30 * 24 * 60 * 60);
+        $oldBackups = glob(rtrim($backupDirectory, '\\/') . DIRECTORY_SEPARATOR . DB_NAME . '-*.sql');
+        foreach ($oldBackups ?: [] as $oldBackup) {
+            if ($oldBackup !== $outputPath && filemtime($oldBackup) < $oldestKeptTime && !unlink($oldBackup)) {
+                throw new RuntimeException('Impossible de supprimer une ancienne sauvegarde : ' . basename($oldBackup));
             }
-            if ($output !== false) {
-                gzclose($output);
-            }
-            throw new RuntimeException('Impossible de compresser la sauvegarde SQL.');
         }
 
-        try {
-            while (!feof($input)) {
-                $chunk = fread($input, 1024 * 1024);
-                if ($chunk === false || ($chunk !== '' && gzwrite($output, $chunk) !== strlen($chunk))) {
-                    throw new RuntimeException('Échec pendant la compression de la sauvegarde SQL.');
-                }
-            }
-        } finally {
-            fclose($input);
-            gzclose($output);
-        }
-
-        $remotePath = rtrim($remote, '/') . '/' . basename($gzipPath);
-        $upload = runBackupCommand([
-            $rclonePath,
-            'copyto',
-            '--log-level',
-            'ERROR',
-            $gzipPath,
-            $remotePath,
-        ]);
-        if ($upload['exit_code'] !== 0) {
-            throw new RuntimeException('L’envoi chiffré vers Google Drive a échoué : ' . trim($upload['stderr']));
-        }
-
-        $cleanup = runBackupCommand([
-            $rclonePath,
-            'delete',
-            '--min-age',
-            '30d',
-            '--include',
-            'database-*.sql.gz',
-            '--log-level',
-            'ERROR',
-            $remote,
-        ]);
-        if ($cleanup['exit_code'] !== 0) {
-            throw new RuntimeException('La sauvegarde a été envoyée, mais le nettoyage des anciennes sauvegardes a échoué : ' . trim($cleanup['stderr']));
-        }
-
-        backupLog('Sauvegarde chiffrée envoyée sur Google Drive : ' . basename($gzipPath));
+        backupLog('Sauvegarde SQL enregistrée dans Google Drive : ' . basename($outputPath) . ' (' . number_format($size) . ' octets).');
     } finally {
         foreach ($temporaryFiles as $temporaryFile) {
             if (is_file($temporaryFile) && !unlink($temporaryFile)) {
