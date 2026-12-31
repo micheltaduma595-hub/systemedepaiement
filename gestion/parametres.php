@@ -225,7 +225,6 @@ ob_start();
                         <?php endif; ?>
                         <input type="file" class="form-control" id="school_photo" name="school_photo"
                                accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">JPG, PNG ou WEBP, jusqu’à 10 Mo. L’image sera affichée légèrement floutée derrière le contenu de l’accueil.</div>
                     </div>
                     <div class="mb-4">
                         <label for="school_logo" class="form-label">Logo de l’établissement</label>
@@ -237,7 +236,6 @@ ob_start();
                         <?php endif; ?>
                         <input type="file" class="form-control" id="school_logo" name="school_logo"
                                accept="image/jpeg,image/png,image/webp">
-                        <div class="form-text">JPG, PNG ou WEBP, jusqu’à 1 Mo. Le logo sera affiché dans l’en-tête du site et sur les reçus.</div>
                     </div>
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save me-1"></i> Enregistrer les paramètres
