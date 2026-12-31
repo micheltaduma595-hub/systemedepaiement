@@ -60,8 +60,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $uploadedSchoolImages = [];
     $imageInputs = [
-        'school_photo' => ['prefix' => 'background', 'max_size' => 10 * 1024 * 1024, 'label' => 'photo de fond'],
-        'school_logo' => ['prefix' => 'logo', 'max_size' => 1024 * 1024, 'label' => 'logo'],
+        'school_photo' => [
+            'prefix' => 'background',
+            'max_size' => 10 * 1024 * 1024,
+            'label' => 'photo de fond',
+            'size_error' => 'La photo de fond ne doit pas dépasser 10 Mo.',
+        ],
+        'school_logo' => [
+            'prefix' => 'logo',
+            'max_size' => 1024 * 1024,
+            'label' => 'logo',
+            'size_error' => 'Le logo ne doit pas dépasser 1 Mo.',
+        ],
     ];
 
     foreach ($imageInputs as $field => $imageConfig) {
@@ -83,12 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($image['error'] === UPLOAD_ERR_NO_FILE) {
             continue;
         }
+        if ($image['error'] === UPLOAD_ERR_INI_SIZE || $image['error'] === UPLOAD_ERR_FORM_SIZE) {
+            $error = $imageConfig['size_error'];
+            break;
+        }
         if ($image['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($image['tmp_name'])) {
             $error = 'Le ' . $imageConfig['label'] . ' n’a pas pu être téléversé.';
             break;
         }
         if ($image['size'] > $imageConfig['max_size']) {
-            $error = 'Le ' . $imageConfig['label'] . ' dépasse la taille maximale autorisée.';
+            $error = $imageConfig['size_error'];
             break;
         }
 
